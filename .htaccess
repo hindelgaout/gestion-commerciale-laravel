@@ -1,0 +1,26 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Send Authorization header to PHP
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Already routed to the front controller: stop here
+    RewriteRule ^index\.php$ - [L]
+
+    # Block direct access to private Laravel folders
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor|node_modules)(/|$) - [F,L]
+
+    # Serve existing files from public/ (images, css, js, favicon...)
+    RewriteCond %{DOCUMENT_ROOT}/monprojet/public/$1 -f
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # Everything else goes to Laravel's front controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Never serve sensitive files from the project root
+<FilesMatch "^\.env|composer\.(json|lock)|artisan$|package\.json|phpunit\.xml">
+    Require all denied
+</FilesMatch>
